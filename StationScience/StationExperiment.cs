@@ -171,13 +171,15 @@ namespace StationScience
 
                     // check if this resource can be pumped
                     var def = pList[name];
-                    if (def.resourceTransferMode != ResourceTransferMode.NONE)
+                    if (def.resourceTransferMode != ResourceTransferMode.NONE && !part.Resources.Contains(name))
                     {
                         // add the resource so it can be pre-filled in the VAB
-                        PartResource resource = part.AddResource(resNode);
-
-                        // but remove it so it doesn't show up in the info box in the VAB
-                        part.Resources.Remove(resource);
+                        ConfigNode fuelNode = new ConfigNode("RESOURCE");
+                        fuelNode.AddValue("name", name);
+                        fuelNode.AddValue("amount", amt);
+                        fuelNode.AddValue("maxAmount", amt);
+                        fuelNode.AddValue("flowState", false);
+                        part.AddResource(fuelNode);
                     }
                 }
                 catch { }
@@ -300,7 +302,7 @@ namespace StationScience
                 currentStatus = Status.Storage;
             }
         }
-         
+
         new public void ResetExperiment()
         {
             base.ResetExperiment();
